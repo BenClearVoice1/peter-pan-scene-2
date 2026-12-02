@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17324d">
+  <title>Peter Pan — Welcome to Neverland Read-Along</title>
+  <style>
+    :root { --navy:#17324d; --sky:#dff4ff; --gold:#ffcf5a; --ink:#183044; --paper:#fffdf7; --muted:#62798a; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:linear-gradient(180deg,#dff4ff 0,#f7fbff 34%,#eef6fb 100%); font:18px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header { position:relative; overflow:hidden; background:var(--navy); color:white; padding:28px 20px 24px; }
+    header::after { content:""; position:absolute; inset:0 0 0 55%; background:url('assets/neverland.png') center/cover; opacity:.2; }
+    .head-inner { position:relative; z-index:1; max-width:760px; margin:auto; }
+    .eyebrow { margin:0 0 4px; color:#bdeaff; font-size:.82rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(1.8rem,7vw,3.3rem); line-height:1.05; }
+    .subtitle { max-width:580px; margin:12px 0 0; color:#eaf7ff; }
+    main { max-width:760px; margin:auto; padding:18px 14px 72px; }
+    .player { position:sticky; top:0; z-index:5; margin:0 0 18px; padding:14px; border:1px solid #c4dce8; border-radius:18px; background:rgba(255,255,255,.96); box-shadow:0 10px 30px rgba(23,50,77,.13); backdrop-filter:blur(12px); }
+    .controls { display:flex; gap:10px; align-items:center; }
+    button { min-height:52px; border:0; border-radius:14px; padding:0 18px; font:inherit; font-weight:800; cursor:pointer; }
+    #play { flex:1; color:#17324d; background:var(--gold); }
+    #stop { color:white; background:var(--navy); }
+    .status { display:flex; justify-content:space-between; gap:10px; margin-top:8px; color:var(--muted); font-size:.82rem; }
+    .progress { height:7px; margin-top:9px; overflow:hidden; border-radius:99px; background:#dceaf1; }
+    .progress span { display:block; width:0; height:100%; background:#39a6cf; transition:width .25s ease; }
+    .note { margin:0 0 18px; padding:12px 14px; border-left:5px solid #39a6cf; border-radius:8px; background:#edf9ff; font-size:.9rem; }
+    .scene { margin:0 0 18px; padding:15px; border:1px solid #d7e5ec; border-radius:18px; background:var(--paper); box-shadow:0 5px 18px rgba(23,50,77,.07); }
+    .scene h2 { margin:0 0 10px; color:var(--navy); font-size:1.08rem; }
+    .line { margin:7px 0; padding:10px 12px; border-radius:12px; transition:background .2s,transform .2s,box-shadow .2s; }
+    .line strong { display:block; margin-bottom:2px; color:#176b91; font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; }
+    .line.stage { color:#536b7b; background:#f3f7f9; font-style:italic; }
+    .line.stage strong { color:#6d7e88; }
+    .line.active { color:#102231; background:#ffe28e; box-shadow:0 0 0 3px #ffcf5a; transform:scale(1.01); }
+    .line.done { background:#e9f8ef; }
+    footer { text-align:center; color:var(--muted); font-size:.82rem; }
+    @media (max-width:520px) { body{font-size:17px}.controls{align-items:stretch}.status{display:block}.status span{display:block}.scene{padding:12px}.line{padding:9px 10px} }
+  </style>
+</head>
+<body>
+  <header><div class="head-inner">
+    <p class="eyebrow">Peter Pan · Scene 2</p>
+    <h1>Welcome to Neverland</h1>
+    <p class="subtitle">Listen, point to each line and read aloud. The line being spoken will turn yellow.</p>
+  </div></header>
+  <main>
+    <section class="player" aria-label="Read-along controls">
+      <div class="controls"><button id="play">▶ Start read-along</button><button id="stop">■ Stop</button></div>
+      <div class="status"><span id="now">Ready to begin</span><span id="count">0 lines</span></div>
+      <div class="progress"><span id="bar"></span></div>
+    </section>
+    <audio id="recording" preload="metadata" src="assets/scene-2-peter-pan.m4a"></audio>
+    <p class="note"><strong>Recorded by Ben and Alcott.</strong> Press Start, follow the yellow line and read along. Stage directions stay visible but are not read aloud.</p>
+    <div id="script"></div>
+    <footer>Clear Voice Education · Mobile read-along prototype</footer>
+  </main>
+<script>
+const sections = [
+  ["Scene Information",[
+    ["Characters","Characters in this scene: Narrator, Peter Pan, Tinker Bell, Wendy, John, Lost Kid 1, Lost Kid 2, Tik-Tok the Crocodile, Captain Hook, Pirate 1, Pirate 2, Audience"]]],
+  ["The Lost Kids",[
+    ["Music cue","(Opening jungle music plays, then fades out.)"],
+    ["Narrator","Neverland is a magical world with green trees, golden sand and blue sea."],
+    ["Narrator","It is also a place where nobody tidies their bedroom!"],
+    ["Stage direction","(Lost Kids on stage playing with a beach ball)"],
+    ["Narrator","Here are Peter Pan’s friends, the Lost Kids. They live with him on the island."],
+    ["Lost Kid 1","I’m quick!"],
+    ["All Lost Kids","Quick, quick, quick! (Three fast steps.)"],
+    ["Lost Kid 2","I’m strong!"],
+    ["All Lost Kids","Strong, strong, strong! (Three muscle poses.)"],
+    ["Lost Kid 1","And I’m hungry!"],
+    ["All Lost Kids","All day long! (They rub their stomachs.)"]]],
+  ["Friends Arrive in Neverland",[
+    ["Narrator","Peter Pan and his new friends arrive in Neverland, and Wendy and John meet the Lost Kids for the first time!"],
+    ["Stage direction","(Peter, Tinker Bell and the children fly in and land on stage. Everyone shakes hands, meeting for the first time.)"],
+    ["Narrator","They soon decide to go for a swim."],
+    ["Stage direction","(All characters mime swimming in the water and playing with beach balls etc.)"]]],
+  ["Tik-Tok the Crocodile",[
+    ["Stage direction","(A tick-tock sound starts to play. Tik-Tok the Crocodile enters at the back of the stage and moves behind Peter. All characters flee the water and make a large nervous circle around Peter and the Crocodile.)"],
+    ["Peter","I can hear Tik-Tok the crocodile, but I can not see it!"],
+    ["Narrator","(To the audience, holding up the card.) Ready, boys and girls. One, two, three!"],
+    ["Audience","It’s behind you!"],
+    ["Peter","Oh no, it’s not! (As Peter turns, the Crocodile turns too.)"],
+    ["Wendy, John and Lost Kids","Oh yes, it is!"],
+    ["Peter","Oh no, it’s not! (As Peter turns, the Crocodile turns too.)"],
+    ["Wendy, John and Lost Kids","Oh yes, it is!"],
+    ["Peter","Oh… Hi, Tik-Tok!"],
+    ["Stage direction","(Peter turns and comes face to face with the Crocodile. He seems nervous at first, but then smiles. They hug and do a cool handshake.)"],
+    ["Narrator","Peter has known Tik-Tok since he was a baby crocodile. They’re friends! He’s called Tik-Tok because he once swallowed a clock!"],
+    ["Narrator","That’s why you can always hear him coming. But today, he has important news for Peter."],
+    ["Stage direction","(The Crocodile whispers to Peter, who looks increasingly alarmed. After several whispers with the Crocodile, Peter turns to the group of children.)"],
+    ["Music cue","(Dramatic music plays.)"],
+    ["Peter","Hide, everyone! The evil Captain Hook is coming!"],
+    ["All Lost Kids","Hide, hide, hide!"],
+    ["Music cue","(Fast-paced music plays.)"],
+    ["Stage direction","(All students comically run around the stage and hide, initially choosing the same spot and not hiding well.)"],
+    ["Stage direction","(Wendy and John eventually hide in the middle of the stage. Everyone else eventually leaves the stage.)"]]],
+  ["Captain Hook Arrives",[
+    ["Wendy","I think we’re safe here."],
+    ["John","I’m not sure."],
+    ["Music cue","(Ominous music plays. Captain Hook creeps up behind them with his Pirates.)"],
+    ["John","I can smell something really bad. It smells like old fish."],
+    ["Stage direction","(Captain Hook turns to his Pirates and looks a little offended. He takes a fish hanging from his neck and uses it to tap John on the shoulder. John turns around and screams when he sees the fish, then screams a second time when he sees Hook and the Pirates. Wendy shushes him without looking back. John takes the fish from Hook and taps Wendy on the shoulder; she turns and also screams twice. Captain Hook throws his head back and laughs maniacally.)"],
+    ["Captain Hook","Well, well, well. It looks like we’ve caught ourselves some prisoners!"],
+    ["Pirate 1","Let’s make them swim with sharks! (The children are a little frightened.)"],
+    ["Pirate 2","Let’s make them walk the plank! (The children are a little more frightened.)"],
+    ["Pirate 1","Let’s make them… do homework! (The children are very, very frightened.)"],
+    ["All Pirates","Mwah ha ha ha ha!"],
+    ["Stage direction","(Captain Hook and the Pirates escort the children offstage.)"],
+    ["Stage direction","(Curtains close. End of Scene 2.)"]]]
+];
+const root=document.querySelector('#script');
+let lines=[];
+sections.forEach(([title,items])=>{
+  const section=document.createElement('section'); section.className='scene';
+  section.innerHTML=`<h2>${title}</h2>`;
+  items.forEach(([speaker,text])=>{
+    const el=document.createElement('p');
+    const isDirection=speaker==='Stage direction'||speaker==='Music cue'||speaker==='Characters';
+    el.className='line'+(isDirection?' stage':'');
+    el.innerHTML=`<strong>${speaker}</strong><span>${text}</span>`;
+    el.dataset.spoken=isDirection?'false':'true';
+    section.appendChild(el); lines.push(el);
+  }); root.appendChild(section);
+});
+const spokenLines=lines.filter(el=>el.dataset.spoken==='true');
+const spokenTimings=[
+  [1.98,11.03],[11.03,17.84],[17.84,26.90],[26.90,28.82],[28.82,31.50],
+  [31.50,34.13],[34.13,36.98],[36.98,39.13],[39.13,42.21],[42.21,55.14],
+  [55.14,60.44],[60.44,67.15],[67.15,71.87],[71.87,74.67],[74.67,78.08],
+  [78.08,80.34],[80.34,85.39],[85.39,88.25],[88.25,91.32],[91.32,106.42],
+  [106.42,117.03],[117.03,122.03],[122.03,125.25],[125.25,130.62],[130.62,135.51],
+  [135.51,143.94],[143.94,154.31],[154.31,158.16],[158.16,161.66],[161.66,165.37],
+  [165.37,170.29]
+];
+const play=document.querySelector('#play'), stop=document.querySelector('#stop'), now=document.querySelector('#now'), count=document.querySelector('#count'), bar=document.querySelector('#bar');
+const recording=document.querySelector('#recording');
+count.textContent=`0 of ${spokenLines.length}`;
+let index=-1;
+function paint(i){ const current=spokenLines[i]; lines.forEach(el=>{const n=spokenLines.indexOf(el);el.classList.toggle('active',el===current);el.classList.toggle('done',n>=0&&n<i)}); count.textContent=`${Math.min(i+1,spokenLines.length)} of ${spokenLines.length}`; if(current){now.textContent=current.querySelector('strong').textContent;current.scrollIntoView({behavior:'smooth',block:'center'});} }
+function sync(){
+  const t=recording.currentTime;
+  const next=spokenTimings.findIndex(([start,end])=>t>=start&&t<end);
+  if(next>=0&&next!==index){index=next;paint(index);}
+  if(recording.duration)bar.style.width=`${Math.min((t/recording.duration)*100,100)}%`;
+  if(!recording.paused&&!recording.ended)requestAnimationFrame(sync);
+}
+play.addEventListener('click',async()=>{
+  if(recording.ended||recording.currentTime>=spokenTimings.at(-1)[1])recording.currentTime=0;
+  play.textContent='Playing…';await recording.play();requestAnimationFrame(sync);
+});
+stop.addEventListener('click',()=>{recording.pause();play.textContent='▶ Continue';now.textContent='Paused';});
+recording.addEventListener('ended',()=>{index=spokenLines.length;play.textContent='↻ Read again';now.textContent='Scene complete';bar.style.width='100%';});
+spokenLines.forEach((line,i)=>line.addEventListener('click',async()=>{index=i;recording.currentTime=spokenTimings[i][0];paint(i);await recording.play();play.textContent='Playing…';requestAnimationFrame(sync);}));
+</script>
+</body>
+</html>
